@@ -334,7 +334,7 @@
     var showT = $('trendCard').style.display !== 'none', showF = $('funnelCard').style.display !== 'none';
     show($('rowChart'), showT || showF); $('rowChart').classList.toggle('solo', !(showT && showF));
     if (seen.chart) all('#cro .line-a').forEach(function (p) { p.style.animation = 'none'; p.getBBox(); p.style.animation = ''; });
-    $('foot').innerHTML = INFO + '<span>Numbers recorded ' + (s.period ? 'during my project (' + esc(s.period) + ')' : 'at the end of my project') + '. They show the store as I handed it over; the brand may have changed things since.' + (s.sample ? ' <b style="color:var(--soft)">Some numbers are still sample data.</b>' : '') + '</span>';
+    $('foot').innerHTML = s.sample ? INFO + '<span>Figures shown are illustrative.</span>' : INFO + '<span>Numbers recorded ' + (s.period ? 'during my project (' + esc(s.period) + ')' : 'at the end of my project') + '. They show the store as I handed it over; the brand may have changed things since.' + (s.sample ? ' <b style="color:var(--soft)">Some numbers are still sample data.</b>' : '') + '</span>';
     watchNew();
   }
 
@@ -406,7 +406,7 @@
     return '<article class="crx-card" style="--d:' + (i * 0.08) + 's" aria-label="' + esc(s.name) + ' CRO result"><div class="crx-in">' +
       '<div class="crx-top"><h3>' + esc(s.name) + '</h3>' +
         (s.role === 'cro' ? '<span class="crx-role cro-only">CRO only</span>' : '<span class="crx-role">Built + CRO by me</span>') +
-        (s.sample ? '<span class="crx-sample" title="Replace with real numbers in cro-admin.html">Sample data</span>' : '') + '</div>' +
+        '</div>' +
       (s.summary ? '<p class="crx-sum">' + esc(s.summary) + '</p>' : '') +
       (hasScore ? '<div class="crx-score"><div class="lab"><span>Shopify CRO score</span>' + (s.niche ? '<span>' + esc(s.niche) + '</span>' : '') + '</div>' +
         '<div class="crx-nums"><s>' + esc(sc.before) + '</s><span class="to" aria-hidden="true">→</span><b data-to="' + (+sc.after) + '">' + esc(sc.after) + '</b>' +
@@ -420,6 +420,7 @@
         (s.url ? '<a class="btn btn-white" href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-label="Visit ' + esc(d) + ' (opens in a new tab)">Visit website ' + EXT + '</a>' : '') +
         '<button class="btn btn-glass crx-more" type="button" data-crx-open="' + i + '">Full case study ' + ARROW + '</button>' +
       '</div>' +
+      (s.sample ? '<p class="crx-note">Illustrative figures</p>' : '') +
     '</div></article>';
   }
   var crxList = $('crxList');
