@@ -644,20 +644,20 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 @media (max-width: 960px) { .quotes { grid-template-columns: 1fr; max-width: 560px; } .m-win { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .lead form { grid-template-columns: 1fr; } .wa-fab span { display: none; } .wa-fab { padding: 0 14px; } }
 
-/* ===================== CRO CASE STUDIES (section 04) ===================== */
+/* ===================== CRO: results section + case study panel ===================== */
 /* CRO dashboard: before vs after. Portfolio palette: black, near-black cards, silver gradient, greys.
    Green is used only for improvements. Everything is scoped to .cro so it can be pasted into the portfolio. */
-.cro, .cro-lb { --card:#0A0A0A; --card2:#111; --line:#1A1A1A; --line2:#262626; --soft:#B5B5B5; --muted:#8C8C8C; --dim:#6E6E6E;
+.cro, .cro-lb, .cro-sheet { --card:#0A0A0A; --card2:#111; --line:#1A1A1A; --line2:#262626; --soft:#B5B5B5; --muted:#8C8C8C; --dim:#6E6E6E;
   --green:#22C55E; --green2:#4ADE80; --silver:linear-gradient(180deg,#fff 30%,#9A9A9A 100%);
   --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.4,.64,1);
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; --serif:"Instrument Serif",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
- }
+  --pad:clamp(16px,4.4vw,64px); }
 .cro *, .cro *::before, .cro *::after, .cro-lb * { box-sizing:border-box; }
 
-.cro { position:relative; }
-.cro-in { position:relative; margin-top:clamp(26px,4vw,40px); padding-inline:var(--pad); }
-.cro .c-meta { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
-.cro .c-pick { margin-top:0; margin-bottom:16px; }
+.cro { position:relative; overflow:hidden; padding:clamp(56px,9vh,96px) var(--pad) clamp(50px,8vh,84px); background:radial-gradient(70% 50% at 80% 0%,#1E1F20,#000 60%); }
+.cro::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.cro-in { position:relative; max-width:1312px; margin:0 auto; }
 .cro button { font:inherit; color:inherit; }
 .cro a { color:inherit; }
 .cro .mono { font-family:var(--mono); font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
@@ -687,7 +687,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cro-head { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
 .cro-head h2 { margin:14px 0 0; font-size:clamp(40px,5vw,64px); font-weight:600; letter-spacing:-.045em; line-height:1; }
 .cro-head p { margin:16px 0 0; max-width:560px; color:var(--muted); font-size:clamp(15px,1.3vw,17px); line-height:1.55; }
-.cro .meta { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+.cro .c-meta { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
 .cro .sample { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; border:1px dashed #444; color:var(--muted); font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; }
 .cro .c-chip { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--card2); border:1px solid var(--line2); color:var(--soft); font-size:13.5px; white-space:nowrap; }
 .cro .live { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:croPulse 2s ease-in-out infinite; }
@@ -827,7 +827,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cro .psi-note { margin-top:14px; color:var(--dim); font-size:12px; }
 
 /* Lightbox for real report screenshots */
-.cro-lb { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:clamp(14px,4vw,48px); background:rgba(0,0,0,.86); backdrop-filter:blur(10px); opacity:0; visibility:hidden; transition:opacity .25s var(--ease), visibility .25s; }
+.cro-lb { position:fixed; inset:0; z-index:460; display:grid; place-items:center; padding:clamp(14px,4vw,48px); background:rgba(0,0,0,.86); backdrop-filter:blur(10px); opacity:0; visibility:hidden; transition:opacity .25s var(--ease), visibility .25s; }
 .cro-lb.is-open { opacity:1; visibility:visible; }
 .cro-lb figure { margin:0; max-width:min(1200px,100%); transform:scale(.96) translateY(10px); transition:transform .4s var(--spring); }
 .cro-lb.is-open figure { transform:none; }
@@ -892,7 +892,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 /* ---------- Responsive ---------- */
 @media (max-width:1100px) { .cro .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .cro .top { grid-template-columns:1fr; } .cro .compare { min-height:0; height:clamp(260px,52vw,460px); } }
 @media (max-width:900px) {
-  .cro .c-meta { justify-content:flex-start; }
+  .cro-head { display:block; } .cro .c-meta { align-items:flex-start; margin-top:16px; flex-direction:row; flex-wrap:wrap; }
   .cro .row { grid-template-columns:1fr; }
   .cro .compare .note { display:none; }
   .cro .impact { grid-template-columns:1fr; } .cro .imp + .imp { border-left:0; border-top:1px solid var(--line2); }
@@ -962,6 +962,79 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   .cro .kpis { grid-template-columns:1fr 1fr; } .cro .kpi:last-child:nth-child(odd) { grid-column:1 / -1; }
   .cro .kpi:last-child:nth-child(even) { grid-column:auto; }
 }
+
+/* ---------- Full-screen case study panel ---------- */
+.cro-sheet { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); opacity:0; transition:opacity .35s var(--ease); }
+.cro-sheet[hidden] { display:none; }
+.cro-sheet.is-shown { opacity:1; }
+.cro-sheet .cro-scroll { position:absolute; inset:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.cro-sheet .cro { max-width:1480px; min-height:calc(100% - 3vh); margin:3vh auto 0; border-radius:28px 28px 0 0; box-shadow:0 0 0 1px #1f1f1f, 0 -30px 80px -40px rgba(255,255,255,.12); transform:translateY(48px); transition:transform .6s var(--ease); }
+.cro-sheet.is-shown .cro { transform:none; }
+.cro-sheet .cro-x { position:fixed; z-index:3; top:calc(3vh + 16px); right:max(16px, calc((100vw - 1480px) / 2 + 16px)); width:48px; height:48px; display:grid; place-items:center; border-radius:50%; border:1px solid #333; background:rgba(12,12,12,.85); color:#fff; cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:transform .35s var(--ease), background .25s, border-color .25s; }
+.cro-sheet .cro-x:hover { transform:rotate(90deg); background:#fff; color:#000; border-color:#fff; }
+.cro-sheet .cro-x:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.cro-sheet .cro-head { padding-right:64px; }
+@media (max-width:700px) { .cro-sheet .cro { margin-top:0; min-height:100%; border-radius:0; } .cro-sheet .cro-x { top:12px; right:12px; } }
+@media (prefers-reduced-motion: reduce) { .cro-sheet, .cro-sheet .cro { transition:none; } }
+
+/* ---------- CRO results section (under Shopify stores), cards as wide as the store cards ---------- */
+.crx-nav[hidden] { display:none; }
+.crx-card { --mx:30%; --my:15%; position:relative; flex:none; width:clamp(300px, 28vw, 400px); scroll-snap-align:start; border-radius:22px; isolation:isolate;
+  background:radial-gradient(320px 260px at var(--mx) var(--my), rgba(255,255,255,.06), transparent 65%), linear-gradient(180deg,#0E0E0E,#070707);
+  box-shadow:0 0 0 1px #1D1D1D, 0 40px 80px -60px rgba(255,255,255,.14);
+  opacity:0; transform:translateY(30px); transition:opacity .8s var(--ease) var(--d,0s), transform .9s var(--ease) var(--d,0s), box-shadow .45s var(--ease); }
+.crx-card.in { opacity:1; transform:none; }
+.crx-card::before { content:""; position:absolute; z-index:3; inset:0; border-radius:inherit; padding:1px; pointer-events:none; opacity:0; transition:opacity .5s;
+  background:radial-gradient(240px 180px at var(--mx) var(--my), rgba(255,255,255,.7), transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.crx-card:hover::before { opacity:1; }
+.crx-card.in:hover { transform:translateY(-6px); box-shadow:0 0 0 1px #2C2C2C, 0 40px 70px -40px rgba(255,255,255,.18); }
+.crx-in { display:flex; flex-direction:column; gap:16px; padding:22px; }
+
+.crx-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.crx-top h3 { margin:0; font-size:1.45rem; font-weight:600; letter-spacing:-.035em; }
+.crx-role { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:11.5px; background:#fff; color:#000; font-weight:500; white-space:nowrap; }
+.crx-role.cro-only { background:transparent; color:#ddd; box-shadow:inset 0 0 0 1px #3A3A3A; }
+.crx-sample { font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:#9A9A9A; padding:4px 8px; border-radius:999px; border:1px dashed #444; white-space:nowrap; }
+.crx-sum { margin:-4px 0 0; color:#BDBDBD; font-size:14.5px; line-height:1.5; }
+
+.crx-score { padding:16px 16px 18px; border-radius:16px; background:linear-gradient(180deg,#121212,#0B0B0B); box-shadow:inset 0 0 0 1px #222; }
+.crx-score .lab { display:flex; justify-content:space-between; gap:10px; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.crx-score .lab span + span { text-align:right; }
+.crx-nums { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin-top:8px; font-variant-numeric:tabular-nums; }
+.crx-nums s { font-size:26px; color:#5E5E5E; text-decoration-thickness:2px; text-decoration-color:#4A4A4A; }
+.crx-nums .to { color:#555; }
+.crx-nums b { font-size:52px; font-weight:600; letter-spacing:-.05em; line-height:1; background:linear-gradient(180deg,#fff 35%,#9A9A9A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.crx-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.3); color:#4ADE80; font-size:11.5px; font-weight:500; white-space:nowrap; }
+.crx-nums .crx-pill { align-self:center; }
+.crx-pill.bad { background:rgba(255,255,255,.06); border-color:#333; color:#bbb; }
+.crx-bars { display:grid; gap:8px; margin-top:12px; }
+.crx-bars div { display:grid; grid-template-columns:46px 1fr; align-items:center; gap:10px; font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.crx-bars span { position:relative; height:6px; border-radius:99px; background:#1C1C1C; overflow:hidden; }
+.crx-bars i { position:absolute; inset:0; border-radius:inherit; transform-origin:left; transform:scaleX(0); transition:transform 1.3s var(--ease); }
+.crx-bars .b i { background:#4A4A4A; }
+.crx-bars .a i { background:linear-gradient(90deg,#8A8A8A,#fff); transition-delay:.35s; box-shadow:0 0 14px rgba(255,255,255,.25); }
+
+.crx-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.crx-kpi { display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:14px; background:#0D0D0D; box-shadow:inset 0 0 0 1px #1F1F1F; transition:box-shadow .3s, transform .45s var(--ease); min-width:0; }
+.crx-kpi:hover { box-shadow:inset 0 0 0 1px #4A4A4A; transform:translateY(-3px); }
+.crx-kpi .k { color:var(--muted); font-size:11px; line-height:1.35; min-height:2.7em; }
+.crx-kpi .v { display:flex; flex-direction:column; gap:1px; font-variant-numeric:tabular-nums; }
+.crx-kpi .v s { color:#5E5E5E; font-size:11.5px; white-space:nowrap; }
+.crx-kpi .v b { font-size:19px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.crx-kpi .crx-pill { align-self:flex-start; padding:2px 7px; font-size:10.5px; }
+
+.crx-acts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.crx-acts .btn { min-height:46px; padding:0 14px; font-size:.86rem; white-space:nowrap; }
+.crx-acts .btn:only-child { grid-column:1 / -1; }
+.crx-acts .btn svg { transition:transform .4s var(--ease); }
+.crx-acts a.btn:hover svg { transform:translate(2px,-2px); }
+.crx-acts .crx-more:hover svg { transform:translateX(3px); }
+
+@media (max-width:760px) { .crx-card { width:84vw; } }
+@media (max-width:560px) { .crx-score .lab span + span { display:none; } .crx-in { padding:18px; } .crx-acts { gap:6px; } .crx-acts .btn { padding:0 8px; font-size:.8rem; gap:6px; } }
+@media (max-width:340px) { .crx-acts { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion: reduce) { .crx-card, .crx-bars i { transition:none; } .crx-card { opacity:1; transform:none; } }
 </style>
 </head>
 <body class="locked">
@@ -1000,7 +1073,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   <div class="nav-in">
     <a class="brand" href="#top" aria-label="Sameer Saifi, back to top"><span><img src="logo.svg" alt="" width="24" height="22"></span></a>
     <nav class="links" aria-label="Sections">
-      <a href="#stores">Stores</a><a href="#websites">Websites</a><a href="#services">Services</a><a href="#cro">Case study</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a data-gallery href="#websites" target="_blank" rel="noopener">All Websites ↗</a>
+      <a href="#stores">Stores</a><a href="#cro">CRO</a><a href="#websites">Websites</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a data-gallery href="#websites" target="_blank" rel="noopener">All Websites ↗</a>
     </nav>
     <div class="nav-right">
       <a class="btn btn-white nav-book mag" data-book href="#contact">Book a call</a>
@@ -1011,7 +1084,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   <div class="ticker" aria-hidden="true"><div class="ticker-row" id="ticker"></div></div>
 </header>
 <nav class="mmenu" id="mmenu" aria-label="Mobile">
-  <a href="#stores">Stores</a><a href="#websites">Websites</a><a href="#services">Services</a><a href="#cro">Case study</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a data-gallery href="#websites" target="_blank" rel="noopener">All Websites</a>
+  <a href="#stores">Stores</a><a href="#cro">CRO</a><a href="#websites">Websites</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a data-gallery href="#websites" target="_blank" rel="noopener">All Websites</a>
 </nav>
 
 <main id="top">
@@ -1057,6 +1130,15 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
       <div class="rail" data-rail="stores"></div>
     </section>
 
+    <!-- ===================== CRO RESULTS ===================== -->
+    <section class="section" id="cro" data-sec="cro" aria-labelledby="h-cro">
+      <div class="head">
+        <div><span class="mono">02 // <b>Shopify CRO</b></span><h2 class="words" id="h-cro">Stores I’ve <span class="serif">optimised</span></h2><p>Conversion work on Shopify stores, including ones I didn’t build. Open the full case study for the complete before and after.</p></div>
+        <div class="arrows crx-nav" id="crxNav" hidden><button type="button" data-scroll="-1" aria-label="Scroll left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-scroll="1" aria-label="Scroll right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="rail crx-list" id="crxList"></div>
+    </section>
+
     <!-- ===================== WEBSITES ===================== -->
     <section class="section" id="websites" data-sec="websites" aria-labelledby="h-websites">
       <div class="head">
@@ -1086,105 +1168,9 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
       </div>
     </section>
 
-    <!-- ===================== CRO CASE STUDIES ===================== -->
-    <section class="section cro" id="cro" data-sec="cro" aria-labelledby="h-cro">
-          <div class="head">
-            <div><span class="mono">04 // <b>CRO case studies</b></span><h2 class="words" id="h-cro">Before vs <span class="serif">after</span></h2><p>Stores I have worked on, and what changed because of that work. Each one is a snapshot from the end of the project.</p></div>
-            <div class="c-meta" id="meta"></div>
-          </div>
-          <div class="cro-in">
-    
-        <div class="pick c-pick c-rv" id="pick" style="--d:.06s">
-          <div class="tabs" id="tabs" role="tablist" aria-label="Choose a brand"><span class="pill" id="pill"></span></div>
-          <div class="filter" id="filter" role="group" aria-label="Filter brands" hidden></div>
-        </div>
-    
-        <div class="body" id="body">
-          <div class="strip c-rv" id="strip" style="--d:.08s"></div>
-          <div class="short c-rv" id="short" style="--d:.1s"></div>
-    
-          <div class="top" id="croTop">
-            <div class="c-card score lift c-rv" id="score" style="--d:.12s">
-              <div class="hd"><h4>Store score</h4><span class="info" tabindex="0" aria-label="How the score works">?<span>My own CRO audit score out of 100, taken at the start and at the end of the project. It averages the checks listed below.</span></span></div>
-              <div class="gauge">
-                <svg viewBox="0 0 240 136" aria-hidden="true">
-                  <defs><linearGradient id="croGa" x1="0" x2="1"><stop offset="0" stop-color="#8A8A8A"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-                  <path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#161616" stroke-width="14" stroke-linecap="round"/>
-                  <path id="gAfter" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="url(#croGa)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/>
-                  <path id="gBefore" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#3A3A3A" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/>
-                  <g id="gMark"><line stroke="#000" stroke-width="3"/></g>
-                  <text x="20" y="134" fill="#5E5E5E" font-size="10" text-anchor="middle" font-family="JetBrains Mono">0</text>
-                  <text x="220" y="134" fill="#5E5E5E" font-size="10" text-anchor="middle" font-family="JetBrains Mono">100</text>
-                </svg>
-                <div class="mid"><span class="big silver" id="gNum">0</span><span class="of">/100</span>
-                  <div class="was"><span id="gWas"></span><span class="delta" id="gDelta"></span></div></div>
-              </div>
-              <div class="subs" id="subs"></div>
-            </div>
-    
-            <div class="compare c-rv" id="compare" style="--d:.18s">
-              <img class="before-img" id="beforeImg" alt="">
-              <img class="after-img" id="afterImg" alt="">
-              <div class="shade"></div>
-              <span class="lab b">BEFORE</span><span class="lab a">AFTER</span>
-              <div id="notes"></div>
-              <div class="bar"></div>
-              <div class="knob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
-              <span class="ph-note" id="phNote" hidden>Add your “before” screenshot</span>
-              <span class="tip">Drag to compare</span>
-              <input class="range" id="range" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
-            </div>
-          </div>
-    
-          <div class="c-card impact c-rv" id="impact" style="--d:.08s"></div>
-          <div class="kpis" id="kpis"></div>
-    
-          <div class="c-card psi c-rv" id="psi">
-            <div class="c-ph">
-              <div><h4>Google PageSpeed report</h4><div class="subt">Lighthouse scores and load times, tested before and after my work.</div></div>
-              <div class="seg" id="psiSeg" role="group" aria-label="Device"></div>
-            </div>
-            <div id="psiBody"></div>
-          </div>
-    
-          <div class="row" id="rowChart">
-            <div class="c-card c-panel lift c-rv" id="trendCard">
-              <div class="c-ph">
-                <div><h4 id="trendTitle"></h4><div class="subt" id="trendSub"></div></div>
-                <div class="legend"><span><i class="dash"></i>Before</span><span><i></i>After</span></div>
-              </div>
-              <div class="chart-wrap" id="chartWrap"><svg id="chart" role="img"></svg><div class="ctip" id="ctip"></div></div>
-            </div>
-            <div class="c-card c-panel lift c-rv" id="funnelCard" style="--d:.08s">
-              <div class="c-ph"><div><h4>Checkout funnel</h4><div class="subt">Out of every 10,000 visitors. Hover a step.</div></div></div>
-              <div class="funnel" id="funnel"></div>
-            </div>
-          </div>
-    
-          <div class="row" id="rowFix">
-            <div class="c-card c-panel c-rv" id="fixCard">
-              <div class="c-ph"><div><h4>What I changed</h4><div class="subt" id="fixSub"></div></div></div>
-              <div class="flist" id="flist"></div>
-            </div>
-            <div class="c-card cta c-rv" style="--d:.08s">
-              <div>
-                <span class="mono">Free // <b>store score</b></span>
-                <h4>What’s <span class="serif">your</span> store’s score?</h4>
-                <p>Send your store link. I’ll score it on the same checks and record a 5-minute video with the first 3 fixes I would make.</p>
-              </div>
-              <div class="c-acts"><a class="c-btn" href="#contact">Get my free score <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="c-btn g" href="#contact">Book a call</a></div>
-            </div>
-          </div>
-    
-          <p class="foot" id="foot"></p>
-        </div>
-        <div class="empty" id="empty" hidden>No case studies yet. Add one with cro-admin.html.</div>
-      </div>
-    </section>
-
     <!-- ===================== RESULTS ===================== -->
     <section class="section" id="results" data-sec="results" aria-labelledby="h-results">
-      <div class="head"><div><span class="mono">05 // <b>Results</b></span><h2 class="words" id="h-results">Numbers that <span class="serif">matter</span></h2></div></div>
+      <div class="head"><div><span class="mono">04 // <b>Results</b></span><h2 class="words" id="h-results">Numbers that <span class="serif">matter</span></h2></div></div>
       <div class="stats">
         <div class="stat rv"><b data-count="24" data-suffix="K">0</b><span>Total views generated</span></div>
         <div class="stat rv"><b data-count="250" data-suffix="+">0</b><span>Websites delivered</span></div>
@@ -1197,7 +1183,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 
     <!-- ===================== ABOUT ===================== -->
     <section class="section" id="about" data-sec="about" aria-labelledby="h-about">
-      <div class="head"><div><span class="mono">06 // <b>About me</b></span></div></div>
+      <div class="head"><div><span class="mono">05 // <b>About me</b></span></div></div>
       <div class="about">
         <div class="about-img rv"><img src="billboard.webp" alt="Sameer Saifi seated in a black armchair" width="1672" height="941" loading="lazy"><span class="chip"><i class="gdot" aria-hidden="true"></i>4+ years in Shopify</span></div>
         <div class="rv">
@@ -1211,25 +1197,25 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 
     <!-- ===================== PROCESS ===================== -->
     <section class="section" id="process" data-sec="process" aria-labelledby="h-process">
-      <div class="head"><div><span class="mono">07 // <b>Process</b></span><h2 class="words" id="h-process">How we <span class="serif">work</span></h2><p>Four simple steps, the same on every project.</p></div></div>
+      <div class="head"><div><span class="mono">06 // <b>Process</b></span><h2 class="words" id="h-process">How we <span class="serif">work</span></h2><p>Four simple steps, the same on every project.</p></div></div>
       <div class="timeline" id="steps"></div>
     </section>
 
     <!-- ===================== PRICING ===================== -->
     <section class="section" id="pricing" data-sec="pricing" aria-labelledby="h-pricing">
-      <div class="head"><div><span class="mono">08 // <b>Pricing</b></span><h2 class="words" id="h-pricing">Simple, honest <span class="serif">packages</span></h2><p>One-time payment. No hidden costs.</p></div></div>
+      <div class="head"><div><span class="mono">07 // <b>Pricing</b></span><h2 class="words" id="h-pricing">Simple, honest <span class="serif">packages</span></h2><p>One-time payment. No hidden costs.</p></div></div>
       <div class="plans" id="plans"></div>
     </section>
 
     <!-- ===================== FAQ ===================== -->
     <section class="section" id="faq" data-sec="faq" aria-labelledby="h-faq">
-      <div class="head"><div><span class="mono">09 // <b>FAQ</b></span><h2 class="words" id="h-faq">Got <span class="serif">questions?</span></h2></div></div>
+      <div class="head"><div><span class="mono">08 // <b>FAQ</b></span><h2 class="words" id="h-faq">Got <span class="serif">questions?</span></h2></div></div>
       <div class="faq" id="faqList"></div>
     </section>
 
     <!-- ===================== ADDED: REVIEWS ===================== -->
     <section class="section" id="reviews" data-sec="reviews" aria-labelledby="h-reviews" hidden>
-      <div class="head"><div><span class="mono">10 // <b>Reviews</b></span><h2 class="words" id="h-reviews">What clients <span class="serif">say</span></h2><p>Real words from the brands whose stores I built. Each one links to the live store.</p></div></div>
+      <div class="head"><div><span class="mono">09 // <b>Reviews</b></span><h2 class="words" id="h-reviews">What clients <span class="serif">say</span></h2><p>Real words from the brands whose stores I built. Each one links to the live store.</p></div></div>
       <div class="quotes" id="quotes"></div>
     </section>
   </div>
@@ -1401,11 +1387,11 @@ var TICKER = ['Shopify development', 'Conversion optimisation', 'Custom sections
 // What each visitor sees first, and the hero line they get.
 // Shopify stores and websites always sit together (stores first) so a client can check all the work in one go.
 var PROFILES = {
-  client:    { short: 'Store',  order: ['stores', 'websites', 'services', 'cro', 'results', 'about', 'process', 'pricing', 'faq'],
+  client:    { short: 'Store',  order: ['stores', 'cro', 'websites', 'services', 'results', 'about', 'process', 'pricing', 'faq'],
                tagline: 'I don’t just build stores. I design sales. Fast, premium Shopify stores that turn browsers into buyers.' },
   recruiter: { short: 'Hiring', order: ['about', 'results', 'stores', 'cro', 'websites', 'services', 'process', 'faq', 'pricing'],
                tagline: 'Web developer and CRO expert with 4+ years of building Shopify stores and immersive, high-performance websites.' },
-  developer: { short: 'Dev',    order: ['stores', 'websites', 'services', 'cro', 'process', 'about', 'results', 'faq', 'pricing'],
+  developer: { short: 'Dev',    order: ['stores', 'cro', 'websites', 'services', 'process', 'about', 'results', 'faq', 'pricing'],
                tagline: '3D worlds, scroll scenes, GSAP motion and custom Shopify sections. Built by hand, shipped fast.' }
 };
 
@@ -2055,6 +2041,110 @@ Object.keys(PROFILES).forEach(function (k) {
   });
 })();
 </script>
+<!-- ===================== CRO CASE STUDY PANEL ===================== -->
+<div class="cro-sheet" id="croSheet" role="dialog" aria-modal="true" aria-labelledby="cro-title" hidden>
+  <button class="cro-x" id="croX" type="button" aria-label="Close case study"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="cro-scroll" id="croScroll">
+<section class="cro" id="cro" aria-labelledby="cro-title">
+  <div class="cro-in">
+    <div class="cro-head c-rv">
+      <div>
+        <span class="mono">Shopify CRO // <b>Case study</b></span>
+        <h2 id="cro-title">Before vs <span class="serif">after</span></h2>
+        <p>Stores I have worked on, and what changed because of that work. Each one is a snapshot from the end of the project.</p>
+      </div>
+      <div class="c-meta" id="meta"></div>
+    </div>
+
+    <div class="pick c-rv" id="pick" style="--d:.06s">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Choose a brand"><span class="pill" id="pill"></span></div>
+      <div class="filter" id="filter" role="group" aria-label="Filter brands" hidden></div>
+    </div>
+
+    <div class="body" id="body">
+      <div class="strip c-rv" id="strip" style="--d:.08s"></div>
+      <div class="short c-rv" id="short" style="--d:.1s"></div>
+
+      <div class="top" id="croTop">
+        <div class="c-card score lift c-rv" id="score" style="--d:.12s">
+          <div class="hd"><h4>Store score</h4><span class="info" tabindex="0" aria-label="How the score works">?<span>My own CRO audit score out of 100, taken at the start and at the end of the project. It averages the checks listed below.</span></span></div>
+          <div class="gauge">
+            <svg viewBox="0 0 240 136" aria-hidden="true">
+              <defs><linearGradient id="croGa" x1="0" x2="1"><stop offset="0" stop-color="#8A8A8A"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+              <path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#161616" stroke-width="14" stroke-linecap="round"/>
+              <path id="gAfter" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="url(#croGa)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/>
+              <path id="gBefore" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#3A3A3A" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/>
+              <g id="gMark"><line stroke="#000" stroke-width="3"/></g>
+              <text x="20" y="134" fill="#5E5E5E" font-size="10" text-anchor="middle" font-family="JetBrains Mono">0</text>
+              <text x="220" y="134" fill="#5E5E5E" font-size="10" text-anchor="middle" font-family="JetBrains Mono">100</text>
+            </svg>
+            <div class="mid"><span class="big silver" id="gNum">0</span><span class="of">/100</span>
+              <div class="was"><span id="gWas"></span><span class="delta" id="gDelta"></span></div></div>
+          </div>
+          <div class="subs" id="subs"></div>
+        </div>
+
+        <div class="compare c-rv" id="compare" style="--d:.18s">
+          <img class="before-img" id="beforeImg" alt="">
+          <img class="after-img" id="afterImg" alt="">
+          <div class="shade"></div>
+          <span class="lab b">BEFORE</span><span class="lab a">AFTER</span>
+          <div id="notes"></div>
+          <div class="bar"></div>
+          <div class="knob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+          <span class="ph-note" id="phNote" hidden>Add your “before” screenshot</span>
+          <span class="tip">Drag to compare</span>
+          <input class="range" id="range" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+        </div>
+      </div>
+
+      <div class="c-card impact c-rv" id="impact" style="--d:.08s"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="c-card psi c-rv" id="psi">
+        <div class="c-ph">
+          <div><h4>Google PageSpeed report</h4><div class="subt">Lighthouse scores and load times, tested before and after my work.</div></div>
+          <div class="seg" id="psiSeg" role="group" aria-label="Device"></div>
+        </div>
+        <div id="psiBody"></div>
+      </div>
+
+      <div class="row" id="rowChart">
+        <div class="c-card c-panel lift c-rv" id="trendCard">
+          <div class="c-ph">
+            <div><h4 id="trendTitle"></h4><div class="subt" id="trendSub"></div></div>
+            <div class="legend"><span><i class="dash"></i>Before</span><span><i></i>After</span></div>
+          </div>
+          <div class="chart-wrap" id="chartWrap"><svg id="chart" role="img"></svg><div class="ctip" id="ctip"></div></div>
+        </div>
+        <div class="c-card c-panel lift c-rv" id="funnelCard" style="--d:.08s">
+          <div class="c-ph"><div><h4>Checkout funnel</h4><div class="subt">Out of every 10,000 visitors. Hover a step.</div></div></div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+      </div>
+
+      <div class="row" id="rowFix">
+        <div class="c-card c-panel c-rv" id="fixCard">
+          <div class="c-ph"><div><h4>What I changed</h4><div class="subt" id="fixSub"></div></div></div>
+          <div class="flist" id="flist"></div>
+        </div>
+        <div class="c-card cta c-rv" style="--d:.08s">
+          <div>
+            <span class="mono">Free // <b>store score</b></span>
+            <h4>What’s <span class="serif">your</span> store’s score?</h4>
+            <p>Send your store link. I’ll score it on the same checks and record a 5-minute video with the first 3 fixes I would make.</p>
+          </div>
+          <div class="c-acts"><a class="c-btn" href="#contact">Get my free score <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="c-btn g" href="#contact">Book a call</a></div>
+        </div>
+      </div>
+
+      <p class="foot" id="foot"></p>
+    </div>
+    <div class="empty" id="empty" hidden>No case studies yet. Add one with cro-admin.html.</div>
+  </div>
+</section>
+  </div>
+</div>
 <div class="cro-lb" id="lb" role="dialog" aria-modal="true" aria-label="Report screenshot">
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>

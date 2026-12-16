@@ -363,25 +363,96 @@
     b.addEventListener('pointerleave', function () { b.style.transform = ''; });
   });
 
-  // Store popup in the portfolio: add a "See the CRO case study" button for brands that have one
-  window.CRO_OPEN = function (name) {
-    var i = STORES.findIndex(function (s) { return s.name.toLowerCase().replace(/\s+/g, '') === String(name).toLowerCase().replace(/\s+/g, ''); });
-    if (i < 0) return false;
+  // ================= Portfolio: card strips + full-screen panel =================
+  var sheet = $('croSheet'), sheetLast = null, keyOf = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  function storeIndex(name) { var k = keyOf(name); return STORES.findIndex(function (s) { return keyOf(s.name) === k; }); }
+  function openSheet(i, from) {
+    if (i < 0 || !sheet) return false;
+    sheetLast = from || document.activeElement;
     if (filter !== 'all') { var fa = document.querySelector('.fbtn[data-f="all"]'); if (fa) fa.click(); }
-    select(i); $('cro').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); return true;
-  };
+    sheet.hidden = false; document.body.classList.add('locked'); $('croScroll').scrollTop = 0;
+    requestAnimationFrame(function () {
+      sheet.classList.add('is-shown');
+      if (i !== cur) select(i); else render();
+      movePill(); $('croX').focus({ preventScroll: true });
+    });
+    return true;
+  }
+  function closeSheet() {
+    if (!sheet || sheet.hidden) return;
+    sheet.classList.remove('is-shown');
+    setTimeout(function () { sheet.hidden = true; if (!document.querySelector('.overlay.open')) document.body.classList.remove('locked'); if (sheetLast && sheetLast.focus) sheetLast.focus({ preventScroll: true }); }, reduced ? 0 : 320);
+  }
+  window.CRO_OPEN = function (name, from) { return openSheet(storeIndex(name), from); };
+  $('croX').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target === $('croScroll')) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (sheet.hidden) return;
+    if (e.key === 'Escape') { if ($('lb').classList.contains('is-open')) return; e.stopPropagation(); closeSheet(); }
+    if (e.key === 'Tab') { // keep focus inside the panel
+      var f = Array.prototype.filter.call(sheet.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])'), function (el) { return el.offsetParent !== null; });
+      if (!f.length) return; var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }, true);
+
+  // CRO results section: one card per brand in cro-data.js, as wide as the store cards
+  function domain(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''); }
+  function shortLabel(l) { return String(l).replace(/ from every 10,000 visitors/i, ' / 10k visitors'); }
+  function resultCard(s, i) {
+    var sc = s.score || {}, hasScore = has(sc.before) && has(sc.after), d = domain(s.url);
+    var ms = (s.metrics || []).filter(function (m) { return has(m.before) && has(m.after) && +m.before; });
+    var hi = ms.filter(function (m) { return m.highlight; }); if (!hi.length) hi = ms; hi = hi.slice(0, 3);
+    return '<article class="crx-card" style="--d:' + (i * 0.08) + 's" aria-label="' + esc(s.name) + ' CRO result"><div class="crx-in">' +
+      '<div class="crx-top"><h3>' + esc(s.name) + '</h3>' +
+        (s.role === 'cro' ? '<span class="crx-role cro-only">CRO only</span>' : '<span class="crx-role">Built + CRO by me</span>') +
+        (s.sample ? '<span class="crx-sample" title="Replace with real numbers in cro-admin.html">Sample data</span>' : '') + '</div>' +
+      (s.summary ? '<p class="crx-sum">' + esc(s.summary) + '</p>' : '') +
+      (hasScore ? '<div class="crx-score"><div class="lab"><span>Shopify CRO score</span>' + (s.niche ? '<span>' + esc(s.niche) + '</span>' : '') + '</div>' +
+        '<div class="crx-nums"><s>' + esc(sc.before) + '</s><span class="to" aria-hidden="true">→</span><b data-to="' + (+sc.after) + '">' + esc(sc.after) + '</b>' +
+        '<span class="crx-pill">↑ +' + (sc.after - sc.before) + ' pts</span></div>' +
+        '<div class="crx-bars" aria-hidden="true"><div class="b">Before<span><i data-w="' + (sc.before / 100) + '"></i></span></div><div class="a">After<span><i data-w="' + (sc.after / 100) + '"></i></span></div></div></div>' : '') +
+      (hi.length ? '<div class="crx-kpis">' + hi.map(function (m) {
+        var c = change(m);
+        return '<div class="crx-kpi"><div class="k">' + esc(shortLabel(m.label)) + '</div><div class="v"><s>' + esc(val(m, m.before)) + '</s><b>' + esc(val(m, m.after)) + '</b></div><span class="crx-pill' + (c.good ? '' : ' bad') + '">' + esc(c.t) + '</span></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="crx-acts">' +
+        (s.url ? '<a class="btn btn-white" href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-label="Visit ' + esc(d) + ' (opens in a new tab)">Visit website ' + EXT + '</a>' : '') +
+        '<button class="btn btn-glass crx-more" type="button" data-crx-open="' + i + '">Full case study ' + ARROW + '</button>' +
+      '</div>' +
+    '</div></article>';
+  }
+  var crxList = $('crxList');
+  if (crxList) {
+    crxList.innerHTML = STORES.map(resultCard).join('');
+    var crxIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; var c = e.target; crxIO.unobserve(c); c.classList.add('in');
+        all('[data-w]', c).forEach(function (el) { setTimeout(function () { el.style.transform = 'scaleX(' + el.dataset.w + ')'; }, 300); });
+        var b = c.querySelector('.crx-nums b[data-to]'); if (b) tween(b, 0, +b.dataset.to, function (v) { b.textContent = Math.round(v); }, 1400);
+      });
+    }, { threshold: .25 }) : null;
+    all('.crx-card', crxList).forEach(function (c) {
+      if (crxIO && !reduced) crxIO.observe(c); else { c.classList.add('in'); all('[data-w]', c).forEach(function (el) { el.style.transform = 'scaleX(' + el.dataset.w + ')'; }); }
+      if (!reduced) c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+    });
+    crxList.addEventListener('click', function (e) { var b = e.target.closest('[data-crx-open]'); if (b) openSheet(+b.dataset.crxOpen, b); });
+    if ($('crxNav') && STORES.length > 1) $('crxNav').hidden = false;
+  }
+
+
+  // Store popup: "See the CRO case study" button for brands that have one
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-p]') || !$('mActs')) return;
     setTimeout(function () {
-      var t = $('mTitle') && $('mTitle').textContent, key = String(t || '').toLowerCase().replace(/\s+/g, '');
-      if (!STORES.some(function (s) { return s.name.toLowerCase().replace(/\s+/g, '') === key; }) || $('mActs').querySelector('[data-cro]')) return;
+      if (storeIndex($('mTitle') && $('mTitle').textContent) < 0 || $('mActs').querySelector('[data-cro]')) return;
       $('mActs').insertAdjacentHTML('beforeend', '<button class="btn btn-dark" type="button" data-cro>See the CRO case study</button>');
     }, 0);
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cro]'); if (!b) return;
     var t = $('mTitle').textContent, close = $('mClose'); if (close) close.click();
-    setTimeout(function () { window.CRO_OPEN(t); }, 80);
+    setTimeout(function () { window.CRO_OPEN(t); }, 120);
   });
 
   buildTabs(); render(); requestAnimationFrame(movePill);
