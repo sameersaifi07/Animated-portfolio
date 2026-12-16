@@ -105,7 +105,7 @@
       (host ? '<a class="url" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(host) + EXT + '</a>' : '') +
       (s.role === 'cro' ? '<span class="c-badge cro-only">CRO only · built by another team</span>' : '<span class="c-badge built">Designed, built &amp; optimised by me</span>') +
       '<span class="facts">' + (s.niche ? '<span>' + esc(s.niche) + '</span>' : '') + (s.period ? '<span>Project: <b>' + esc(s.period) + '</b></span>' : '') +
-      (nf ? '<span><b>' + nf + '</b> ' + (nf === 1 ? 'fix' : 'fixes') + (s.days ? ' in <b>' + s.days + '</b> days' : '') + '</span>' : '') + '</span>';
+      '</span>';
     var sum = s.summary;
     if (!sum) { var h = (s.metrics || []).filter(function (m) { return m.highlight; })[0] || (s.metrics || [])[0]; if (h) sum = h.label + ' went from ' + val(h, h.before) + ' to ' + val(h, h.after) + ' after my work.'; }
     show($('short'), !!sum);
