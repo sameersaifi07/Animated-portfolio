@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add a CRO case study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Builder for cro-data.js. Runs only in your browser: nothing is uploaded anywhere. */
+:root { --card:#0A0A0A; --line:#1F1F1F; --line2:#2A2A2A; --soft:#B5B5B5; --muted:#8C8C8C; --dim:#6E6E6E; --green2:#4ADE80; --ease:cubic-bezier(.22,1,.36,1); }
+* { box-sizing:border-box; }
+body { margin:0; background:radial-gradient(70% 40% at 80% 0%,#1A1B1C,#000 60%) fixed,#000; color:#fff; font:15px/1.5 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1080px; margin:0 auto; padding:48px clamp(16px,4vw,40px) 140px; }
+.mono { font-family:"JetBrains Mono",monospace; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.mono b { color:#fff; font-weight:500; }
+h1 { margin:12px 0 8px; font-size:clamp(32px,4vw,48px); letter-spacing:-.04em; line-height:1.05; }
+.lead { color:var(--muted); max-width:680px; margin:0; }
+.steps { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 0; padding:0; list-style:none; counter-reset:s; }
+.steps li { counter-increment:s; display:flex; align-items:center; gap:8px; padding:8px 14px 8px 8px; border-radius:999px; background:#111; border:1px solid var(--line2); color:var(--soft); font-size:13px; }
+.steps li::before { content:counter(s); width:22px; height:22px; border-radius:50%; background:#fff; color:#000; display:grid; place-items:center; font-size:12px; font-weight:700; }
+.load { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:26px; padding:16px; border-radius:16px; background:#0C0C0C; border:1px solid var(--line); }
+.load label { color:var(--soft); font-size:13.5px; }
+fieldset { margin:16px 0 0; padding:22px; border-radius:20px; background:var(--card); border:1px solid var(--line2); }
+legend { padding:0 8px; margin-left:-8px; font-weight:600; font-size:17px; }
+.hint { margin:-4px 0 14px; color:var(--muted); font-size:13px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.field { display:grid; gap:6px; }
+.field > span { color:var(--soft); font-size:13px; }
+.field small { color:var(--dim); font-size:12px; }
+input, select, textarea { width:100%; min-height:44px; padding:10px 12px; border-radius:10px; background:#111; border:1px solid var(--line2); color:#fff; font:inherit; transition:border-color .2s, box-shadow .2s; }
+textarea { min-height:70px; resize:vertical; }
+input:focus, select:focus, textarea:focus { outline:none; border-color:#777; box-shadow:0 0 0 3px rgba(255,255,255,.08); }
+input[type=checkbox] { width:20px; min-height:20px; height:20px; accent-color:#fff; }
+.check { display:flex; align-items:center; gap:10px; min-height:44px; color:var(--soft); font-size:13.5px; cursor:pointer; }
+.rows { display:grid; gap:10px; }
+.rowi { display:grid; gap:8px; align-items:end; padding:12px; border-radius:14px; background:#0F0F0F; border:1px solid var(--line); animation:in .3s var(--ease); }
+@keyframes in { from { opacity:0; transform:translateY(6px); } }
+.rowi .field > span { font-size:12px; color:var(--muted); }
+.rm { width:44px; height:44px; border-radius:10px; border:1px solid var(--line2); background:none; color:var(--muted); font-size:20px; cursor:pointer; transition:color .2s, border-color .2s; }
+.rm:hover { color:#fff; border-color:#666; }
+.add { margin-top:10px; min-height:44px; padding:0 16px; border-radius:999px; border:1px dashed #444; background:none; color:var(--soft); font:inherit; font-size:13.5px; cursor:pointer; transition:border-color .2s, color .2s; }
+.add:hover { color:#fff; border-color:#888; }
+.metric { grid-template-columns:2fr 1fr 1fr .7fr .7fr .6fr 1fr auto; }
+.metric .flags { grid-column:1 / -2; display:flex; flex-wrap:wrap; gap:4px 18px; }
+.check3 { grid-template-columns:2fr 1fr 1fr auto; }
+.fix { grid-template-columns:1.3fr 1.5fr 1fr auto; }
+.note { grid-template-columns:2fr .6fr .6fr auto; }
+.psi-dev { margin-top:12px; padding:14px; border-radius:14px; background:#0F0F0F; border:1px solid var(--line); }
+.psi-dev h4 { margin:0 0 10px; font-size:14px; }
+.psi-row { display:grid; grid-template-columns:70px repeat(8,minmax(0,1fr)); gap:6px; align-items:center; margin-top:6px; }
+.psi-row > b { color:var(--muted); font-size:12px; font-weight:500; }
+.psi-head { color:var(--dim); font-size:11px; text-align:center; }
+.psi-row input { min-height:40px; padding:8px 6px; text-align:center; }
+.thumb[hidden] { display:none; }
+.thumb { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:10px; border:1px solid var(--line2); background:#111; }
+.bar { position:fixed; left:0; right:0; bottom:0; z-index:5; padding:14px clamp(16px,4vw,40px); background:rgba(0,0,0,.82); backdrop-filter:blur(12px); border-top:1px solid var(--line2); }
+.bar .in { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.btn { display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 20px; border-radius:999px; border:0; background:#fff; color:#000; font:inherit; font-weight:600; font-size:14.5px; cursor:pointer; transition:transform .25s var(--ease), box-shadow .25s; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px -10px rgba(255,255,255,.4); }
+.btn:active { transform:scale(.97); }
+.btn.g { background:rgba(255,255,255,.08); color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+.msg { margin-left:auto; color:var(--green2); font-size:13px; min-height:20px; }
+.msg.err { color:#F87171; }
+pre { margin:14px 0 0; max-height:320px; overflow:auto; padding:14px; border-radius:12px; background:#070707; border:1px solid var(--line2); color:#ddd; font:12px/1.55 "JetBrains Mono",monospace; white-space:pre-wrap; }
+@media (max-width:820px) {
+  .metric, .check3, .fix, .note { grid-template-columns:1fr 1fr; } .metric .flags { grid-column:1 / -1; }
+  .rowi .rm { grid-column:2; justify-self:end; }
+  .psi-row { grid-template-columns:repeat(4,minmax(0,1fr)); } .psi-row > b { grid-column:1 / -1; } .psi-head-row { display:none !important; }
+}
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="mono">Portfolio // <b>CRO case study builder</b></span>
+  <h1>Add a brand</h1>
+  <p class="lead">Fill in what you have. Anything you leave empty is simply not shown, so every case study looks different. Numbers are a snapshot from the end of your project, not live data.</p>
+  <ol class="steps"><li>Fill the form</li><li>Click Preview to see it</li><li>Download cro-data.js</li><li>Replace the file in your portfolio repo with the images</li></ol>
+
+  <div class="load">
+    <label for="pick">Edit an existing brand:</label>
+    <select id="pick" style="width:auto;min-width:220px"></select>
+    <button class="btn g" type="button" id="newBtn">Start a new brand</button>
+  </div>
+
+  <form id="f" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>1. Brand</legend>
+      <div class="grid">
+        <label class="field"><span>Brand name *</span><input name="name" required placeholder="Baby Ninja"></label>
+        <label class="field"><span>Store link</span><input name="url" type="url" placeholder="https://babyninja.in/"></label>
+        <label class="field"><span>Your role</span><select name="role"><option value="built">I built the store and did the CRO</option><option value="cro">CRO only (someone else built it)</option></select></label>
+        <label class="field"><span>Niche</span><input name="niche" placeholder="Baby & kids clothing"></label>
+        <label class="field"><span>Project period</span><input name="period" placeholder="Aug – Oct 2026"></label>
+        <label class="field"><span>Days the work took</span><input name="days" type="number" min="0" inputmode="numeric" placeholder="10"></label>
+      </div>
+      <label class="field" style="margin-top:12px"><span>One-line result for clients</span><input name="summary" placeholder="After my work, Baby Ninja got 2.3× more orders from the same number of visitors."><small>Plain words, under 20. Leave empty to build one from your first highlight.</small></label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" name="sample"> Some numbers are still placeholders (shows a “Sample data” badge)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Screenshots</legend>
+      <p class="hint">Put the image files in the same folder as index.html, then type the file names here. Picking a file only fills in the name and shows a preview.</p>
+      <div class="grid">
+        <div class="field"><span>Before my work</span><input name="before" placeholder="babyninja-before.webp"><input type="file" accept="image/*" data-for="before"><img class="thumb" id="th-before" alt="" hidden></div>
+        <div class="field"><span>After my work</span><input name="after" placeholder="babyninja.webp"><input type="file" accept="image/*" data-for="after"><img class="thumb" id="th-after" alt="" hidden></div>
+      </div>
+      <p class="hint" style="margin-top:16px">Labels on the “after” photo (up to 3). Left and top are percentages of the photo.</p>
+      <div class="rows" id="notes"></div><button class="add" type="button" data-add="notes">+ Add a label</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Store score (your audit)</legend>
+      <p class="hint">Your own score out of 100 at the start and end of the project. Add whichever checks you used. Leave all empty to hide the gauge.</p>
+      <div class="grid" style="max-width:420px"><label class="field"><span>Overall before</span><input name="scoreBefore" type="number" min="0" max="100" placeholder="auto"></label><label class="field"><span>Overall after</span><input name="scoreAfter" type="number" min="0" max="100" placeholder="auto"></label></div>
+      <div class="rows" id="checks" style="margin-top:12px"></div><button class="add" type="button" data-add="checks">+ Add a check</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Results</legend>
+      <p class="hint">Tick “Highlight” on up to 3 results to show them big at the top. Use “×” for things like orders, “pts” for scores and rates where points read better.</p>
+      <div class="rows" id="metrics"></div><button class="add" type="button" data-add="metrics">+ Add a result</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Google PageSpeed (optional)</legend>
+      <p class="hint">From pagespeed.web.dev. Load times: LCP and FCP in seconds, TBT in milliseconds. Report = the screenshot file of the real report.</p>
+      <div id="psi"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>6. Trend chart (optional)</legend>
+      <div class="grid">
+        <label class="field"><span>Chart title</span><input name="trendLabel" placeholder="Conversion rate, week by week"></label>
+        <label class="field"><span>Unit after numbers</span><input name="trendSuffix" placeholder="%"></label>
+        <label class="field"><span>Points before your work</span><input name="trendLive" type="number" min="1" placeholder="4"></label>
+      </div>
+      <label class="field" style="margin-top:12px"><span>Values, in order, separated by commas</span><input name="trendValues" placeholder="1.35, 1.42, 1.38, 1.4, 2.1, 2.6, 2.95, 3.2"></label>
+      <label class="field" style="margin-top:12px"><span>Labels (optional, same count)</span><input name="trendLabels" placeholder="W1, W2, W3, W4, W5, W6, W7, W8"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>7. Funnel (optional)</legend>
+      <p class="hint">People at each step out of every 10,000 visitors, before and after.</p>
+      <div class="rows" id="funnel"></div><button class="add" type="button" data-add="funnel">+ Add a step</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>8. What you changed</legend>
+      <div class="rows" id="fixes"></div><button class="add" type="button" data-add="fixes">+ Add a change</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Code</legend>
+      <p class="hint">This is what goes into cro-data.js for this brand.</p>
+      <pre id="code"></pre>
+    </fieldset>
+  </form>
+</div>
+
+<div class="bar"><div class="in">
+  <button class="btn" type="button" id="previewBtn">Preview</button>
+  <button class="btn g" type="button" id="downloadBtn">Download cro-data.js</button>
+  <button class="btn g" type="button" id="copyBtn">Copy this brand’s code</button>
+  <span class="msg" id="msg" role="status" aria-live="polite"></span>
+</div></div>
+
+<script src="cro-data.js"></script>
+<script>
+(function () {
+  var STORES = (window.CRO_STORES || []).slice();
+  var f = document.getElementById('f'), $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var editing = -1;
+
+  // Row templates for the repeatable lists
+  var ROWS = {
+    notes: { cls: 'note', max: 3, f: [['text', 'Label', 'text', 'Mobile-first product pages'], ['x', 'Left %', 'number', '56'], ['y', 'Top %', 'number', '16']] },
+    checks: { cls: 'check3', f: [['name', 'Check', 'text', 'Speed'], ['b', 'Before', 'number', '42'], ['a', 'After', 'number', '84']] },
+    metrics: { cls: 'metric', f: [['label', 'Result', 'text', 'Conversion rate'], ['b', 'Before', 'number', '1.4'], ['a', 'After', 'number', '3.2'], ['prefix', 'Before sign', 'text', '₹'], ['suffix', 'After sign', 'text', '%'], ['dec', 'Decimals', 'number', '1'],
+              ['change', 'Show change as', 'select', [['pct', '% change'], ['x', '× times'], ['pts', 'points']]]],
+              flags: [['lower', 'Lower is better'], ['compact', 'Short money (K / L)'], ['highlight', 'Highlight at the top']] },
+    funnel: { cls: 'check3', f: [['name', 'Step', 'text', 'Added to cart'], ['b', 'Before', 'number', '520'], ['a', 'After', 'number', '940']] },
+    fixes: { cls: 'fix', f: [['t', 'What you changed', 'text', 'Sticky add-to-cart on mobile'], ['d', 'Why, in one line', 'text', 'Buy button always in reach'], ['r', 'Result', 'text', 'Add to cart +110%']] }
+  };
+  function addRow(list, data) {
+    var spec = ROWS[list], box = $(list);
+    if (spec.max && box.children.length >= spec.max) { say('Up to ' + spec.max + ' labels.', true); return; }
+    data = data || {};
+    var html = spec.f.map(function (c) {
+      var v = data[c[0]] == null ? '' : data[c[0]];
+      if (c[2] === 'select') return '<label class="field"><span>' + c[1] + '</span><select data-k="' + c[0] + '">' + c[3].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+      return '<label class="field"><span>' + c[1] + '</span><input data-k="' + c[0] + '" type="' + c[2] + '"' + (c[2] === 'number' ? ' step="any" inputmode="decimal"' : '') + ' placeholder="' + esc(c[3]) + '" value="' + esc(v) + '"></label>';
+    }).join('') + '<button class="rm" type="button" aria-label="Remove">×</button>' +
+      (spec.flags ? '<div class="flags">' + spec.flags.map(function (fl) { return '<label class="check"><input type="checkbox" data-k="' + fl[0] + '"' + (data[fl[0]] ? ' checked' : '') + '> ' + fl[1] + '</label>'; }).join('') + '</div>' : '');
+    var row = document.createElement('div'); row.className = 'rowi ' + spec.cls; row.innerHTML = html; box.appendChild(row);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-add]'); if (a) { addRow(a.dataset.add); update(); }
+    var r = e.target.closest('.rm'); if (r) { r.closest('.rowi').remove(); update(); }
+  });
+  function rows(list) {
+    return [].map.call($(list).children, function (row) {
+      var o = {}; [].forEach.call(row.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return o;
+    });
+  }
+
+  // PageSpeed grid
+  var PK = [['perf', 'Perf'], ['a11y', 'Access.'], ['bp', 'Best pr.'], ['seo', 'SEO'], ['lcp', 'LCP s'], ['fcp', 'FCP s'], ['cls', 'CLS'], ['tbt', 'TBT ms']];
+  $('psi').innerHTML = ['mobile', 'desktop'].map(function (d) {
+    return '<div class="psi-dev"><h4>' + (d === 'mobile' ? 'Mobile' : 'Desktop') + '</h4>' +
+      '<div class="psi-row psi-head-row"><span></span>' + PK.map(function (k) { return '<span class="psi-head">' + k[1] + '</span>'; }).join('') + '</div>' +
+      ['before', 'after'].map(function (w) { return '<div class="psi-row"><b>' + (w === 'before' ? 'Before' : 'After') + '</b>' + PK.map(function (k) { return '<input type="number" step="any" inputmode="decimal" aria-label="' + d + ' ' + w + ' ' + k[1] + '" placeholder="' + k[1] + '" data-psi="' + d + '.' + w + '.' + k[0] + '">'; }).join('') + '</div>'; }).join('') +
+      '<div class="grid" style="margin-top:10px"><label class="field"><span>Report screenshot, before</span><input data-rep="' + d + '.before" placeholder="report-before.webp"></label><label class="field"><span>Report screenshot, after</span><input data-rep="' + d + '.after" placeholder="report-after.webp"></label></div></div>';
+  }).join('');
+
+  // Picking an image fills its name and shows a preview (the file stays on your computer)
+  [].forEach.call(document.querySelectorAll('input[type=file]'), function (inp) {
+    inp.addEventListener('change', function () {
+      var file = inp.files[0]; if (!file) return;
+      f.elements[inp.dataset.for].value = file.name;
+      var th = $('th-' + inp.dataset.for); th.src = URL.createObjectURL(file); th.hidden = false; update();
+    });
+  });
+
+  var num = function (v) { return v === '' || v == null || isNaN(+v) ? null : +v; };
+  function collect() {
+    var E = f.elements, s = { name: E.name.value.trim() };
+    ['url', 'niche', 'period', 'summary', 'before', 'after'].forEach(function (k) { var v = E[k].value.trim(); if (v) s[k] = v; });
+    s.role = E.role.value; if (num(E.days.value) !== null) s.days = num(E.days.value); if (E.sample.checked) s.sample = true;
+    var notes = rows('notes').filter(function (n) { return n.text; }).map(function (n) { return [n.text, num(n.x) || 56, num(n.y) || 16]; }); if (notes.length) s.notes = notes;
+    var checks = rows('checks').filter(function (c) { return c.name && num(c.b) !== null && num(c.a) !== null; }).map(function (c) { return [c.name, num(c.b), num(c.a)]; });
+    if (checks.length || num(E.scoreAfter.value) !== null) { s.score = {}; if (num(E.scoreBefore.value) !== null) s.score.before = num(E.scoreBefore.value); if (num(E.scoreAfter.value) !== null) s.score.after = num(E.scoreAfter.value); s.score.checks = checks; }
+    var ms = rows('metrics').filter(function (m) { return m.label && num(m.b) !== null && num(m.a) !== null; }).map(function (m) {
+      var o = { label: m.label, before: num(m.b), after: num(m.a) };
+      if (m.prefix) o.prefix = m.prefix; if (m.suffix) o.suffix = m.suffix; if (num(m.dec)) o.dec = num(m.dec); if (m.change && m.change !== 'pct') o.change = m.change;
+      if (m.lower) o.lower = true; if (m.compact) o.compact = true; if (m.highlight) o.highlight = true; return o;
+    }); if (ms.length) s.metrics = ms;
+    var ps = {};
+    ['mobile', 'desktop'].forEach(function (d) {
+      var dv = {};
+      ['before', 'after'].forEach(function (w) { var o = {}; PK.forEach(function (k) { var v = num(document.querySelector('[data-psi="' + d + '.' + w + '.' + k[0] + '"]').value); if (v !== null) o[k[0]] = v; }); if (Object.keys(o).length) dv[w] = o; });
+      var rb = document.querySelector('[data-rep="' + d + '.before"]').value.trim(), ra = document.querySelector('[data-rep="' + d + '.after"]').value.trim();
+      if (rb || ra) dv.report = { before: rb, after: ra };
+      if (dv.before || dv.after) ps[d] = dv;
+    }); if (Object.keys(ps).length) s.pagespeed = ps;
+    var vals = E.trendValues.value.split(',').map(function (v) { return num(v.trim()); }).filter(function (v) { return v !== null; });
+    if (vals.length > 2) { s.trend = { label: E.trendLabel.value.trim() || 'Week by week', values: vals }; if (E.trendSuffix.value.trim()) s.trend.suffix = E.trendSuffix.value.trim(); if (num(E.trendLive.value)) s.trend.liveAfter = num(E.trendLive.value);
+      var lb = E.trendLabels.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean); if (lb.length === vals.length) s.trend.labels = lb; }
+    var fn = rows('funnel').filter(function (p) { return p.name && num(p.b) !== null && num(p.a) !== null; }).map(function (p) { return [p.name, num(p.b), num(p.a)]; }); if (fn.length) s.funnel = fn;
+    var fx = rows('fixes').filter(function (x) { return x.t; }).map(function (x) { return [x.t, x.d, x.r]; }); if (fx.length) s.fixes = fx;
+    return s;
+  }
+  function fill(s) {
+    f.reset(); ['notes', 'checks', 'metrics', 'funnel', 'fixes'].forEach(function (l) { $(l).innerHTML = ''; });
+    ['before', 'after'].forEach(function (k) { var th = $('th-' + k); th.hidden = !s || !s[k]; if (s && s[k]) th.src = s[k]; th.onerror = function () { th.hidden = true; }; });
+    var E = f.elements; s = s || {};
+    ['name', 'url', 'niche', 'period', 'summary', 'before', 'after'].forEach(function (k) { E[k].value = s[k] || ''; });
+    E.role.value = s.role === 'cro' ? 'cro' : 'built'; E.days.value = s.days || ''; E.sample.checked = !!s.sample;
+    (s.notes || []).forEach(function (n) { addRow('notes', { text: n[0], x: n[1], y: n[2] }); });
+    if (s.score) { E.scoreBefore.value = s.score.before == null ? '' : s.score.before; E.scoreAfter.value = s.score.after == null ? '' : s.score.after; (s.score.checks || []).forEach(function (c) { addRow('checks', { name: c[0], b: c[1], a: c[2] }); }); }
+    (s.metrics || []).forEach(function (m) { addRow('metrics', { label: m.label, b: m.before, a: m.after, prefix: m.prefix, suffix: m.suffix, dec: m.dec, change: m.change || 'pct', lower: m.lower, compact: m.compact, highlight: m.highlight }); });
+    var ps = s.pagespeed || {};
+    ['mobile', 'desktop'].forEach(function (d) { var dv = ps[d] || {};
+      ['before', 'after'].forEach(function (w) { PK.forEach(function (k) { var v = dv[w] && dv[w][k[0]]; document.querySelector('[data-psi="' + d + '.' + w + '.' + k[0] + '"]').value = v == null ? '' : v; }); });
+      document.querySelector('[data-rep="' + d + '.before"]').value = (dv.report || {}).before || ''; document.querySelector('[data-rep="' + d + '.after"]').value = (dv.report || {}).after || ''; });
+    var t = s.trend || {}; E.trendLabel.value = t.label || ''; E.trendSuffix.value = t.suffix || ''; E.trendLive.value = t.liveAfter || ''; E.trendValues.value = (t.values || []).join(', '); E.trendLabels.value = (t.labels || []).join(', ');
+    (s.funnel || []).forEach(function (p) { addRow('funnel', { name: p[0], b: p[1], a: p[2] }); });
+    (s.fixes || []).forEach(function (x) { addRow('fixes', { t: x[0], d: x[1], r: x[2] }); });
+    if (!s.name) { addRow('metrics'); addRow('fixes'); }
+    update();
+  }
+
+  var code = function (o) { return JSON.stringify(o, null, 2); };
+  function update() { $('code').textContent = code(collect()); }
+  f.addEventListener('input', update); f.addEventListener('change', update);
+  function say(t, err) { var m = $('msg'); m.textContent = t; m.classList.toggle('err', !!err); clearTimeout(say.t); say.t = setTimeout(function () { m.textContent = ''; }, 4000); }
+  function valid() { var s = collect(); if (!s.name) { say('Add the brand name first.', true); f.elements.name.focus(); return null; } return s; }
+
+  // Existing brands
+  function fillPick() {
+    $('pick').innerHTML = '<option value="-1">— choose —</option>' + STORES.map(function (s, i) { return '<option value="' + i + '"' + (i === editing ? ' selected' : '') + '>' + esc(s.name) + (s.role === 'cro' ? ' (CRO only)' : '') + '</option>'; }).join('');
+  }
+  $('pick').addEventListener('change', function () { editing = +this.value; fill(editing >= 0 ? STORES[editing] : null); });
+  $('newBtn').addEventListener('click', function () { editing = -1; fillPick(); fill(null); f.elements.name.focus(); });
+
+  $('previewBtn').addEventListener('click', function () {
+    var s = valid(); if (!s) return;
+    try { localStorage.setItem('cro-preview', JSON.stringify(s)); window.open('index.html?preview=1', '_blank', 'noopener'); say('Preview opened in a new tab.'); }
+    catch (e) { say('Preview needs the page to be opened from a local server or your website.', true); }
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var s = valid(); if (!s) return;
+    var t = code(s) + ',';
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { say('Copied.'); }, function () { say('Select the code below and copy it.', true); });
+  });
+  $('downloadBtn').addEventListener('click', function () {
+    var s = valid(); if (!s) return;
+    var list = STORES.slice();
+    var same = list.findIndex(function (x) { return x.name.toLowerCase() === s.name.toLowerCase(); });
+    if (editing >= 0) list[editing] = s; else if (same >= 0) list[same] = s; else list.push(s);
+    var file = '/* CRO case studies for the portfolio. Made with cro-admin.html. Each entry is a snapshot from the end of a project. */\nwindow.CRO_STORES = ' + JSON.stringify(list, null, 2) + ';\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([file], { type: 'text/javascript' })); a.download = 'cro-data.js';
+    document.body.appendChild(a); a.click(); a.remove();
+    STORES = list; editing = list.indexOf(s); fillPick();
+    say('Downloaded. Replace cro-data.js in your portfolio with this file (' + list.length + ' brand' + (list.length === 1 ? '' : 's') + ').');
+  });
+
+  fillPick();
+  if (STORES.length) { editing = 0; fillPick(); fill(STORES[0]); } else fill(null);
+})();
+</script>
+</body>
+</html>
