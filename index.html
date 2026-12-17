@@ -1116,6 +1116,30 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 @keyframes crxRise { to { transform:scaleY(1); opacity:1; } }
 @keyframes crxPop { to { opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cro-sheet .area-a, .cro-sheet #chart .pt { transform:none; opacity:1; animation:none !important; } }
+/* ===================== Site-wide premium motion (transform/opacity only, off for reduced motion) ===================== */
+/* 1) Nav: a pill slides to the section you are reading */
+.links { position: relative; isolation: isolate; }
+.links .nav-pill { position: absolute; z-index: -1; left: 0; top: 0; height: 100%; width: 0; border-radius: 999px; background: #1C1C1C; box-shadow: inset 0 0 0 1px #2A2A2A; opacity: 0; pointer-events: none;
+  transition: transform .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.links .nav-pill.on { opacity: 1; }
+.links a.is-cur { color: #fff; }
+/* 2) Store/website cards: title and tags rise after the image wipes open */
+.js-wow .rail .card > h3, .js-wow .rail .card > .tags, .js-wow .rail .card > .win { opacity: 0; transform: translateY(12px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--cd, 0) * .12s + .45s); }
+.js-wow .rail.shown .card > h3, .js-wow .rail.shown .card > .tags, .js-wow .rail.shown .card > .win { opacity: 1; transform: none; }
+.js-wow .rail .card:nth-child(2) { --cd: 1; } .js-wow .rail .card:nth-child(3) { --cd: 2; } .js-wow .rail .card:nth-child(4) { --cd: 3; } .js-wow .rail .card:nth-child(n+5) { --cd: 4; }
+.js-wow .rail.shown .card > .tags { transition-delay: calc(var(--cd, 0) * .12s + .55s); }
+/* 3) About: the text lights up word by word as you read down */
+.js-wow .lit-w { color: #474747; transition: color .35s ease; }
+.js-wow .lit-w.on { color: inherit; }
+.js-wow .about p strong .lit-w.on { color: #fff; }
+/* 4) Contact headline grows into place */
+.js-wow #h-contact { transform: scale(var(--cs, 1)); transform-origin: 50% 100%; will-change: transform; }
+/* 5) Section heads: the grey line under the label draws in */
+.js-wow .head .mono { position: relative; }
+.js-wow .head .mono::after { content: ""; display: block; width: 56px; height: 1px; margin-top: 10px; background: linear-gradient(90deg, #fff, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.1s cubic-bezier(.2,.8,.2,1) .25s; }
+.js-wow .head.lined .mono::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .links .nav-pill { transition: none; } }
+
 </style>
 </head>
 <body class="locked">
@@ -2122,6 +2146,131 @@ Object.keys(PROFILES).forEach(function (k) {
   });
 })();
 </script>
+<script>
+/* ===================== Site-wide premium motion ===================== */
+(function () {
+  var wow = document.documentElement.classList.contains('js-wow'), hasIO = 'IntersectionObserver' in window;
+  var raf = function (fn) { var on = false; return function () { if (on) return; on = true; requestAnimationFrame(function () { on = false; fn(); }); }; };
+
+  // 1) Nav pill follows the section on screen
+  var links = document.querySelector('.links');
+  if (links && hasIO) {
+    var pill = document.createElement('span'); pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true'); links.insertBefore(pill, links.firstChild);
+    var byId = {};
+    [].forEach.call(links.querySelectorAll('a[href^="#"]:not([data-gallery])'), function (a) { var id = a.getAttribute('href').slice(1); if (document.getElementById(id)) byId[id] = a; });
+    var cur = null, place = function () {
+      var a = cur && byId[cur];
+      [].forEach.call(links.querySelectorAll('a.is-cur'), function (x) { if (x !== a) x.classList.remove('is-cur'); });
+      if (!a || !a.offsetWidth) { pill.classList.remove('on'); return; }
+      a.classList.add('is-cur');
+      pill.style.width = a.offsetWidth + 'px'; pill.style.transform = 'translateX(' + a.offsetLeft + 'px)'; pill.classList.add('on');
+    };
+    var vis = {};
+    var nio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { vis[e.target.id] = e.isIntersecting; });
+      var best = null; Object.keys(byId).forEach(function (id) { if (vis[id]) best = best || id; });
+      // pick the visible section highest on the page
+      var top = Infinity; Object.keys(vis).forEach(function (id) { if (vis[id] && byId[id]) { var t = document.getElementById(id).getBoundingClientRect().top; if (t < top) { top = t; best = id; } } });
+      if (best !== cur) { cur = best; place(); }
+    }, { rootMargin: '-42% 0px -52% 0px' });
+    Object.keys(byId).forEach(function (id) { nio.observe(document.getElementById(id)); });
+    window.addEventListener('resize', raf(place));
+  }
+
+  if (!wow) return;
+
+  // 5) Section head labels: draw the small line once
+  if (hasIO) {
+    var hio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lined'); hio.unobserve(e.target); } }); }, { threshold: .5 });
+    [].forEach.call(document.querySelectorAll('.section .head'), function (h) { hio.observe(h); });
+  }
+
+  // 3) About text lights up while scrolling through it
+  var ps = [].slice.call(document.querySelectorAll('.about p'));
+  if (ps.length && hasIO) {
+    var words = [];
+    ps.forEach(function (p) {
+      var walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+      while ((n = walk.nextNode())) nodes.push(n);
+      nodes.forEach(function (t) {
+        var frag = document.createDocumentFragment();
+        t.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var s = document.createElement('span'); s.className = 'lit-w'; s.textContent = part; frag.appendChild(s); words.push(s);
+        });
+        t.parentNode.replaceChild(frag, t);
+      });
+    });
+    var box = ps[0].parentNode, lastN = -1;
+    var light = function () {
+      var r = box.getBoundingClientRect(), vh = window.innerHeight;
+      var t = r.top + (ps[0].offsetTop - box.offsetTop);
+      var k = Math.min(1, Math.max(0, (vh * .85 - t) / (vh * .6 + r.height * .4)));
+      var nOn = Math.round(k * words.length);
+      if (nOn === lastN) return;
+      for (var i = Math.min(nOn, lastN < 0 ? 0 : lastN); i < Math.max(nOn, lastN < 0 ? words.length : lastN); i++) words[i].classList.toggle('on', i < nOn);
+      lastN = nOn;
+    };
+    var onScroll = raf(light), live = false;
+    new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting;
+      if (on && !live) { window.addEventListener('scroll', onScroll, { passive: true }); live = true; light(); }
+      if (!on && live) { window.removeEventListener('scroll', onScroll); live = false; light(); }
+    }, { rootMargin: '10% 0px 10% 0px' }).observe(box);
+  }
+
+  // 4) Contact headline scales up as it arrives
+  var ch = document.getElementById('h-contact');
+  if (ch && hasIO) {
+    var grow = function () { var r = ch.getBoundingClientRect(), vh = window.innerHeight, k = Math.min(1, Math.max(0, (vh - r.top) / (vh * .6))); ch.style.setProperty('--cs', (.9 + k * .1).toFixed(4)); };
+    var g = raf(grow), gl = false;
+    new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting && !gl) { window.addEventListener('scroll', g, { passive: true }); gl = true; grow(); }
+      else if (!es[0].isIntersecting && gl) { window.removeEventListener('scroll', g); gl = false; }
+    }).observe(ch);
+    grow();
+  }
+
+  // 6) Pricing: the prices count up once
+  if (hasIO) {
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; pio.unobserve(e.target);
+        var el = e.target, t = null;
+        [].forEach.call(el.childNodes, function (c) { if (c.nodeType === 3 && /\d/.test(c.nodeValue)) t = c; });
+        if (!t) return;
+        var final = t.nodeValue, to = parseInt(final.replace(/[^0-9]/g, ''), 10) || 0, t0 = performance.now();
+        (function step(now) {
+          var k = Math.min(1, (now - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+          t.nodeValue = k < 1 ? v.toLocaleString('en-IN') : final;
+          if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      });
+    }, { threshold: .6 });
+    var watchPrices = function () { [].forEach.call(document.querySelectorAll('.plan .price:not([data-cu])'), function (p) { p.setAttribute('data-cu', ''); pio.observe(p); }); };
+    watchPrices(); setTimeout(watchPrices, 1200);
+  }
+
+  // 7) Scrolling speeds up the moving strips, then they ease back
+  var rows = [].slice.call(document.querySelectorAll('.ticker-row, .logos-row')), anims = [];
+  if (rows.length && rows[0].getAnimations) {
+    var lastY = window.scrollY, boost = 0, ticking = false;
+    var loop = function () {
+      boost *= .92;
+      anims.forEach(function (a) { a.playbackRate = 1 + boost; });
+      if (boost > .02) requestAnimationFrame(loop); else { anims.forEach(function (a) { a.playbackRate = 1; }); ticking = false; }
+    };
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, d = Math.abs(y - lastY); lastY = y;
+      if (!anims.length) rows.forEach(function (r) { anims = anims.concat(r.getAnimations()); });
+      boost = Math.min(5, Math.max(boost, d * .06));
+      if (!ticking) { ticking = true; requestAnimationFrame(loop); }
+    }, { passive: true });
+  }
+})();
+</script>
+
 <!-- ===================== CRO CASE STUDY PANEL ===================== -->
 <div class="cro-sheet" id="croSheet" role="dialog" aria-modal="true" aria-label="CRO case study" hidden>
   <button class="cro-x" id="croX" type="button" aria-label="Close case study"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -2223,7 +2372,7 @@ Object.keys(PROFILES).forEach(function (k) {
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
-<script src="cro-data.js?v=mxr24qgx"></script>
-<script src="cro.js?v=mxr24qgx"></script>
+<script src="cro-data.js?v=mxr2loc9"></script>
+<script src="cro.js?v=mxr2loc9"></script>
 </body>
 </html>
