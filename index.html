@@ -1247,6 +1247,14 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 95; pointer-event
   .crx-kpi .k { font-size: 11px; }
   .crx-kpi .v b { font-size: 17px; }
 }
+/* v3: reviews row stays still — no vertical wobble, no clipped edges, no lift inside the row */
+@media (max-width: 640px) {
+  .quotes { overflow-y: hidden; padding-top: 12px; padding-bottom: 14px; margin-top: 18px; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scroll-behavior: smooth; }
+  .quote, .quote:hover, .js-wow .quote.rv, .js-wow .quote.rv:not(.in) { transform: none !important; translate: none; }
+  .js-wow .quote.rv:not(.in) { filter: none; opacity: 0; }
+  .js-wow .quote.rv { transition: opacity .7s ease, border-color .3s; }
+  .quote::before { animation: none !important; }
+}
 
 </style>
 </head>
@@ -2510,7 +2518,7 @@ Object.keys(PROFILES).forEach(function (k) {
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
-<script src="cro-data.js?v=mxr4sudm"></script>
-<script src="cro.js?v=mxr4sudm"></script>
+<script src="cro-data.js?v=mxr5kxfn"></script>
+<script src="cro.js?v=mxr5kxfn"></script>
 </body>
 </html>
