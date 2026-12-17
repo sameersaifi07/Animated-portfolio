@@ -509,7 +509,7 @@
       if (sh.hidden) return;
       done = {};
       Object.keys(seen).forEach(function (k) { seen[k] = 0; });
-      all('#cro .rv.in').forEach(function (el) { el.classList.remove('in'); });
+      all('#cro .c-rv.in').forEach(function (el) { el.classList.remove('in'); });
       var svg = $('chart'); if (svg) svg.classList.remove('drawn');
       setTimeout(watch2, 700);
     }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
