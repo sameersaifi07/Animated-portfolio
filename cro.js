@@ -442,6 +442,80 @@
   }
 
 
+  // ---------- Scroll animations: chart rises, numbers count up, replay on every open ----------
+  (function () {
+    var done = {};
+    function num(t) { return parseFloat(String(t).replace(/[^0-9.\-]/g, '')) || 0; }
+    function dec(t) { var m = String(t).match(/\.(\d+)/); return m ? m[1].length : 0; }
+    function countText(el, from, to) {
+      var tpl = el.dataset.tpl || (el.dataset.tpl = el.textContent), d = dec(tpl), comma = /\d,\d/.test(tpl);
+      var lead = tpl.match(/^[^0-9]*/)[0], tail = tpl.match(/[^0-9.,]*$/)[0];
+      tween(el, from, to, function (v) {
+        var s = d ? v.toFixed(d) : String(Math.round(v));
+        if (comma) s = Number(s).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+        el.textContent = lead + s + tail;
+      }, 1500);
+    }
+    function decorateChart() {
+      var svg = $('chart'); if (!svg) return;
+      var area = svg.querySelector('path[fill="url(#croAg)"]'); if (area) area.classList.add('area-a');
+      all('.pt', svg).forEach(function (c) { c.style.setProperty('--i', c.dataset.i); });
+      if (done.chart) svg.classList.add('drawn');
+    }
+    function funnelZero() { if (done.funnel) return; all('.fl b, .fsum b', $('funnel')).forEach(function (b) { b.dataset.tpl = b.textContent; b.textContent = b.textContent.replace(/[0-9][0-9,.]*/g, '0'); }); }
+    function funnelCount() {
+      all('.fl b', $('funnel')).forEach(function (b) { countText(b, 0, num(b.dataset.tpl)); });
+      all('.fsum b', $('funnel')).forEach(function (b) {
+        var p = b.dataset.tpl.split('→'), A = num(p[0]), B = num(p[1]);
+        tween(b, 0, 1, function (k) { b.textContent = fmt(Math.round(A * k)) + ' → ' + fmt(Math.round(B * k)); }, 1500);
+      });
+    }
+    function vitalsSet(count) {
+      all('.vital', $('psiBody')).forEach(function (v) {
+        var s = v.querySelector('.ba s'), b = v.querySelector('.ba b'); if (!b) return;
+        b.dataset.tpl = b.dataset.tpl || b.textContent;
+        var from = s ? num(s.textContent) : 0, to = num(b.dataset.tpl);
+        if (count) countText(b, from, to); else b.textContent = s ? s.textContent : b.dataset.tpl;
+      });
+    }
+    function tipCount() {
+      var tip = $('ctip'); if (!tip || !TR || !TR._f || !tip.firstChild || tip.firstChild.nodeType !== 3) return;
+      var to = +TR.values[TR.values.length - 1], node = tip.firstChild;
+      tween(tip, 0, to, function (v) { node.nodeValue = TR._f(v); }, 1600);
+    }
+    var _chart = renderChart; renderChart = function () { _chart.apply(this, arguments); decorateChart(); };
+    var _fun = renderFunnel; renderFunnel = function () { _fun.apply(this, arguments); funnelZero(); };
+    var _fill = fillRings; fillRings = function (a) { if (done.psi) _fill(a); };
+    var _psi = renderPsi; renderPsi = function (a) { _psi.apply(this, arguments); if (done.psi) vitalsSet(!!a); else { vitalsSet(false); all('.num', $('psiBody')).forEach(function (n) { n.textContent = 0; }); all('.fg', $('psiBody')).forEach(function (c) { c.style.strokeDashoffset = ''; }); } };
+
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = en.target.id || (en.target.classList.contains('psi-grid') ? 'psi' : ''); io2.unobserve(en.target);
+        if (id === 'trendCard' && !done.chart) { done.chart = 1; $('chart').classList.add('drawn'); setTimeout(tipCount, 250); }
+        if (id === 'funnelCard' && !done.funnel) { done.funnel = 1; funnelCount(); }
+        if (id === 'psi' && !done.psi) { done.psi = 1; _fill(true); vitalsSet(true); }
+      });
+    }, { threshold: .4, rootMargin: '0px 0px -12% 0px' });
+    function watch2() {
+      if ($('trendCard') && !done.chart) io2.observe($('trendCard'));
+      if ($('funnelCard') && !done.funnel) io2.observe($('funnelCard'));
+      var g = $('psiBody') && $('psiBody').querySelector('.psi-grid'); if (g && !done.psi) io2.observe(g);
+    }
+
+    // Every time the panel opens, reset so the client sees the animations again
+    var sh = $('croSheet');
+    if (sh) new MutationObserver(function () {
+      if (sh.hidden) return;
+      done = {};
+      Object.keys(seen).forEach(function (k) { seen[k] = 0; });
+      all('#cro .rv.in').forEach(function (el) { el.classList.remove('in'); });
+      var svg = $('chart'); if (svg) svg.classList.remove('drawn');
+      setTimeout(watch2, 700);
+    }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
+    watch2();
+  })();
+
   // Store popup: "See the CRO case study" button for brands that have one
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-p]') || !$('mActs')) return;

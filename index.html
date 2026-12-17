@@ -1106,6 +1106,16 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cro-sheet .compare { cursor:default; pointer-events:none; }
 .cro-sheet .compare .after-img { clip-path:none; }
 .cro-sheet .compare .before-img, .cro-sheet .compare .shade, .cro-sheet .compare .lab, .cro-sheet .compare #notes, .cro-sheet .compare .bar, .cro-sheet .compare .knob, .cro-sheet .compare .ph-note, .cro-sheet .compare .tip, .cro-sheet .compare .range { display:none !important; }
+/* v5: scroll animations — area rises from the bottom, points pop in one by one */
+.cro-sheet .area-a { transform-box:fill-box; transform-origin:50% 100%; transform:scaleY(0); opacity:0; }
+.cro-sheet .drawn .area-a { animation:crxRise 1.3s cubic-bezier(.2,.7,.2,1) .25s forwards; }
+.cro-sheet #chart .pt { opacity:0; transform-box:fill-box; transform-origin:center; transform:scale(0); }
+.cro-sheet #chart.drawn .pt { animation:crxPop .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay:calc(var(--i, 0) * .14s + .15s); }
+.cro-sheet .line-a { animation:none; }
+.cro-sheet #chart.drawn .line-a { animation:croDraw 1.4s cubic-bezier(.2,.7,.2,1) .45s forwards; }
+@keyframes crxRise { to { transform:scaleY(1); opacity:1; } }
+@keyframes crxPop { to { opacity:1; transform:scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cro-sheet .area-a, .cro-sheet #chart .pt { transform:none; opacity:1; animation:none !important; } }
 </style>
 </head>
 <body class="locked">
@@ -2213,7 +2223,7 @@ Object.keys(PROFILES).forEach(function (k) {
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
-<script src="cro-data.js?v=mxr1lt8s"></script>
-<script src="cro.js?v=mxr1lt8s"></script>
+<script src="cro-data.js?v=mxr24qgx"></script>
+<script src="cro.js?v=mxr24qgx"></script>
 </body>
 </html>
