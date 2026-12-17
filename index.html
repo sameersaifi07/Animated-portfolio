@@ -1141,6 +1141,112 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 @media (prefers-reduced-motion: reduce) { .links .nav-pill { transition: none; } }
 /* WhatsApp floating button: logo in WhatsApp green */
 .wa-fab svg { color: #25D366; width: 24px; height: 24px; }
+/* v2 motion: reveals come in from a soft blur; photos drift slightly while scrolling */
+.js-wow .rv:not(.in) { filter: blur(8px); transform: translateY(26px) scale(.985); }
+.js-wow .rv { transition: opacity .9s var(--ease), transform 1s var(--ease), filter .9s var(--ease); }
+.js-wow .rv.in { filter: none; }
+.js-wow .card .art img, .js-wow .about-img img { translate: 0 var(--py, 0px); scale: 1.1; will-change: translate; }
+.js-wow .quote.rv:nth-child(2) { transition-delay: .08s; } .js-wow .quote.rv:nth-child(3) { transition-delay: .16s; }
+.js-wow .plan.rv:nth-child(2) { transition-delay: .1s; } .js-wow .plan.rv:nth-child(3) { transition-delay: .2s; }
+/* ===================== Premium finish ===================== */
+/* fine film grain over the whole page (static, no animation) */
+html::after { content: ""; position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* section titles in brushed silver */
+.head h2 .w > span { background: linear-gradient(180deg, #FFFFFF 35%, #A8A8A8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.head h2 .serif .w > span { background: linear-gradient(180deg, #D4D4D4 20%, #7C7C7C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* a soft light line between sections */
+#sections > .section::after { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); }
+#sections > .section:first-child::after { display: none; }
+/* cards: light catches the top edge */
+.quote, .plan, .tl-card, .faq details, .about .points div { background-image: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 45%); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.plan.pop { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 30px 80px -40px rgba(255,255,255,.18); }
+
+/* ===================== Mobile polish: more breathing room, bigger small text, swipeable reviews ===================== */
+@media (max-width: 640px) {
+  :root { --pad: 22px; }
+  .section { padding-top: 96px; }
+  .head { gap: 14px; }
+  .head h2 { line-height: 1.04; }
+  .head p { margin-top: 14px; line-height: 1.6; }
+  .head .mono { margin-bottom: 16px; }
+  /* soft light behind every section title */
+  .section > .head { position: relative; }
+  .section > .head::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: -60px; height: 260px; pointer-events: none;
+    background: radial-gradient(55% 60% at 22% 45%, rgba(255,255,255,.07), transparent 70%); }
+  /* hero: a little more space between the blocks */
+  .hero-mini { gap: 26px 20px; margin-top: 8px; }
+  .hero-actions { gap: 12px; }
+  .btn { min-height: 52px; }
+  /* store + website cards */
+  .rail { gap: 16px; }
+  .card h3 { margin-top: 18px; font-size: 1.2rem; }
+  .card .tags { margin-top: 10px; gap: 8px; }
+  /* services cards: tags easier to read */
+  .rc { padding: 24px; }
+  .rc p { font-size: .97rem; line-height: 1.6; }
+  .rc .tags { gap: 8px; }
+  .rc .tags > * { font-size: .8rem; padding: 6px 11px; }
+  /* reviews: one swipeable row instead of a very long stack */
+  .quotes { display: flex; gap: 14px; margin: 30px 0 0; padding: 4px var(--pad) 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .quotes::-webkit-scrollbar { display: none; }
+  .quote { flex: 0 0 86%; scroll-snap-align: start; padding: 26px 24px; }
+  .quote:hover { transform: none; }
+  .q-dots { display: flex; justify-content: center; gap: 7px; margin-top: 18px; }
+  .q-dots i { width: 6px; height: 6px; border-radius: 999px; background: #3A3A3A; transition: width .35s cubic-bezier(.2,.8,.2,1), background-color .35s; }
+  .q-dots i.on { width: 22px; background: #fff; }
+  /* about, process, pricing, FAQ */
+  .about p { line-height: 1.75; }
+  .about .points { gap: 10px; }
+  .tl-card { padding: 22px; }
+  .plan { padding: 28px 24px; }
+  /* CRO card: full width, easier-to-read numbers */
+  .crx-card { width: calc(100vw - 2 * var(--pad)); }
+  .crx-in { padding: 20px; gap: 16px; }
+  .crx-sum { font-size: 14.5px; line-height: 1.55; }
+  .crx-kpis { gap: 8px; }
+  .crx-kpi { padding: 12px 11px; }
+  .crx-kpi .k { font-size: 11.5px; }
+  .crx-kpi .v b { font-size: 19px; }
+  /* contact */
+  .contact { padding-left: var(--pad); padding-right: var(--pad); }
+  .contact .acts { gap: 12px; }
+}
+@media (max-width: 640px) { .q-dots[hidden] { display: none; } }
+@media (min-width: 641px) { .q-dots { display: none; } }
+/* v2: smaller, more refined type and parts on phones */
+@media (max-width: 640px) {
+  .head h2 { font-size: 2.05rem; letter-spacing: -.035em; }
+  .head p { font-size: .93rem; color: #9A9A9A; }
+  .head .mono { font-size: .64rem; }
+  .hero h1 { font-size: clamp(50px, 15vw, 70px); }
+  .hero-mini div b { font-size: 1.45rem; }
+  .hero-mini div span { font-size: .76rem; }
+  .btn { min-height: 48px; font-size: .92rem; }
+  .chip { font-size: .7rem; padding: 4px 9px; }
+  .card { width: 76vw; }
+  .card h3 { font-size: 1.05rem; margin-top: 14px; }
+  .rc { padding: 22px; }
+  .rc h3 { font-size: 1.2rem; }
+  .rc p { font-size: .9rem; }
+  .rc .tags > * { font-size: .72rem; padding: 4px 9px; }
+  .stat b { font-size: 2.3rem; }
+  .quote { padding: 22px 20px; }
+  .quote p { font-size: .93rem; line-height: 1.6; }
+  .about p { font-size: .95rem; line-height: 1.7; }
+  .tl-card { padding: 20px; }
+  .tl-card h3 { font-size: 1.1rem; }
+  .tl-card p { font-size: .88rem; }
+  .plan { padding: 24px 22px; }
+  .plan .price { font-size: 2.4rem; }
+  .faq summary { font-size: .95rem; padding: 18px 20px; }
+  .crx-in { padding: 18px; gap: 14px; }
+  .crx-top h3 { font-size: 1.25rem; }
+  .crx-sum { font-size: 13.5px; }
+  .crx-nums b { font-size: 44px; }
+  .crx-kpi .k { font-size: 11px; }
+  .crx-kpi .v b { font-size: 17px; }
+}
 
 </style>
 </head>
@@ -2179,6 +2285,23 @@ Object.keys(PROFILES).forEach(function (k) {
     window.addEventListener('resize', raf(place));
   }
 
+  // Reviews on phones: dots under the swipe row
+  (function () {
+    var q = document.getElementById('quotes'); if (!q) return;
+    var dots = document.createElement('div'); dots.className = 'q-dots'; dots.setAttribute('aria-hidden', 'true'); q.parentNode.insertBefore(dots, q.nextSibling);
+    var build = function () {
+      var n = q.children.length; if (dots.children.length === n) return;
+      dots.innerHTML = new Array(n + 1).join('<i></i>'); mark();
+    };
+    var mark = function () {
+      var kids = q.children, best = 0, bd = Infinity;
+      for (var i = 0; i < kids.length; i++) { var d = Math.abs(kids[i].offsetLeft - q.scrollLeft - parseFloat(getComputedStyle(q).paddingLeft)); if (d < bd) { bd = d; best = i; } }
+      for (var j = 0; j < dots.children.length; j++) dots.children[j].classList.toggle('on', j === best);
+    };
+    q.addEventListener('scroll', raf(mark), { passive: true });
+    build(); setTimeout(build, 1500);
+  })();
+
   if (!wow) return;
 
   // 5) Section head labels: draw the small line once
@@ -2253,6 +2376,19 @@ Object.keys(PROFILES).forEach(function (k) {
     var watchPrices = function () { [].forEach.call(document.querySelectorAll('.plan .price:not([data-cu])'), function (p) { p.setAttribute('data-cu', ''); pio.observe(p); }); };
     watchPrices(); setTimeout(watchPrices, 1200);
   }
+
+  // 8) Photos drift inside their frames while scrolling (only the ones on screen)
+  (function () {
+    var imgs = [].slice.call(document.querySelectorAll('.card .art img, .about-img img'));
+    if (!imgs.length || !hasIO) return;
+    var on = new Set(), vh = window.innerHeight;
+    var move = function () { on.forEach(function (img) { var r = img.parentNode.getBoundingClientRect(), c = (r.top + r.height / 2 - vh / 2) / vh; img.style.setProperty('--py', (c * -26).toFixed(1) + 'px'); }); };
+    var go = raf(move);
+    var pio2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); }); move(); });
+    imgs.forEach(function (i) { pio2.observe(i); });
+    window.addEventListener('scroll', go, { passive: true });
+    window.addEventListener('resize', function () { vh = window.innerHeight; go(); });
+  })();
 
   // 7) Scrolling speeds up the moving strips, then they ease back
   var rows = [].slice.call(document.querySelectorAll('.ticker-row, .logos-row')), anims = [];
@@ -2374,7 +2510,7 @@ Object.keys(PROFILES).forEach(function (k) {
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
-<script src="cro-data.js?v=mxr32mb3"></script>
-<script src="cro.js?v=mxr32mb3"></script>
+<script src="cro-data.js?v=mxr4sudm"></script>
+<script src="cro.js?v=mxr4sudm"></script>
 </body>
 </html>
