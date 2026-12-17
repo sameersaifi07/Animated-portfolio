@@ -1036,6 +1036,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 @media (max-width:340px) { .crx-acts { grid-template-columns:1fr; } }
 @media (prefers-reduced-motion: reduce) { .crx-card, .crx-bars i { transition:none; } .crx-card { opacity:1; transform:none; } }
 .crx-note { margin:-6px 0 0; font-size:10.5px; color:#555; letter-spacing:.02em; }
+/* v5: same card, scaled down as a whole on desktop */
+@media (min-width:761px) { .crx-card { zoom:.85; } }
 /* ---------- Case study panel: compact, header + score + slider + 3 results fit the first screen ---------- */
 .cro-sheet .cro { margin-top:2vh; min-height:calc(100% - 2vh); padding-top:clamp(20px,3vh,32px); padding-bottom:clamp(28px,4vh,48px); }
 .cro-sheet .cro-x { top:calc(2vh + 14px); }
@@ -1100,6 +1102,10 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cro-sheet .kpi .bars { margin-top:8px; gap:4px; }
 .cro-sheet .kpi .delta { margin-top:8px; }
 @media (max-width:700px) { .cro-sheet .strip { margin-right:56px; } .cro-sheet .cro-x { top:12px; right:12px; } }
+/* v4: store photo only, no slider, labels or notes */
+.cro-sheet .compare { cursor:default; pointer-events:none; }
+.cro-sheet .compare .after-img { clip-path:none; }
+.cro-sheet .compare .before-img, .cro-sheet .compare .shade, .cro-sheet .compare .lab, .cro-sheet .compare #notes, .cro-sheet .compare .bar, .cro-sheet .compare .knob, .cro-sheet .compare .ph-note, .cro-sheet .compare .tip, .cro-sheet .compare .range { display:none !important; }
 </style>
 </head>
 <body class="locked">
@@ -2207,7 +2213,7 @@ Object.keys(PROFILES).forEach(function (k) {
   <button type="button" id="lbClose" aria-label="Close">×</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
 </div>
-<script src="cro-data.js?v=mxqkbci2"></script>
-<script src="cro.js?v=mxqkbci2"></script>
+<script src="cro-data.js?v=mxr1lt8s"></script>
+<script src="cro.js?v=mxr1lt8s"></script>
 </body>
 </html>
